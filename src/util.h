@@ -13,4 +13,10 @@ void free_text(Text* text);
 
 int sentence_is_same(const Sentence* a, const Sentence* b);
 
+int append_string(Sentence* sentence, const wchar_t* str);
+
+int is_del(wchar_t ch);
+
+void remove_sentence_from_text(Text* text, size_t index);
+
 #endif

@@ -74,3 +74,52 @@ int sentence_is_same(const Sentence* a, const Sentence* b){
     }
     return 1;
 }
+
+
+int append_string(Sentence* sentence, const wchar_t* str){
+    for(size_t i = 0; str[i] != L'\0'; i++){
+        if(append_char(sentence, str[i]) == 0){
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int is_del(wchar_t ch){
+    if(ch > L'A' && ch < L'Z'){
+        return 0;
+    }
+    if(ch > L'a' && ch < L'z'){
+        return 0;
+    }
+    if(ch > L'А' && ch < L'Я'){
+        return 0;
+    }
+    if(ch > L'а' && ch < L'я'){
+        return 0;
+    }
+    if(ch == L'ё' || ch == L'Ё'){
+        return 0;
+    }
+    if(ch > L'0' && ch < L'9'){
+        return 0;
+    }
+    wchar_t other_allowed[] = L"@$#№%^*_-";
+    for(size_t i = 0; other_allowed[i] == '\0'; i++){
+        if (ch == other_allowed[i]){
+            return 0;
+        }
+    }
+    return 1;
+}
+
+
+void remove_sentence_from_text(Text* text, size_t index){
+    for(size_t i = index; i < text->length; i++){
+        if(i + 1 == text->length){
+            text->sentences[i] = (Sentence){0};
+        }
+        text->sentences[i] = text->sentences[i + 1];
+    }
+    text->length--;
+}

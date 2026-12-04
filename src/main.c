@@ -1,9 +1,11 @@
 #include <locale.h>
+#include <stdio.h>
 #include <wchar.h>
 
 #include "structs.h"
 #include "io.h"
 #include "util.h"
+#include "task1.h"
 
 int main(void){
     setlocale(LC_ALL, "C.UTF-8");
@@ -11,19 +13,25 @@ int main(void){
     int command;
     Text text = {0};
     if(wscanf(L"%d", &command) != 1){
-        wprintf(L"Error: wrong command\n");
+        fprintf(stderr, "Error: wrong command\n");
         return 0;
     }
     clean_buf();
     switch (command){
         case 0:
             if(read_text(&text) == 0){
-                wprintf(L"Error: reading text\n");
+                fprintf(stderr, "Error: reading text\n");
                 return 0;
             }
             print_text(&text);
             break;
         case 1:
+            if(read_text(&text) == 0){
+                fprintf(stderr, "Error: reading text\n");
+                return 0;
+            }
+            replace_substring_in_text(&text, L"Robin", L"I am Batman");
+            print_text(&text);
             break;
         case 2:
             break;
