@@ -4,13 +4,15 @@
 #include <stdlib.h>
 #include <limits.h>
 #include <stdint.h>
+#include <wchar.h>
 #include <wctype.h>
+#include "util.h"
 
-void print_header(){
+void print_header(void){
     wprintf(L"Course work for option 5.19, created by Arseniy Zinovev.\n");
 }
 
-void print_help(){
+void print_help(void){
     wprintf(L"0 - Print text\n");
     wprintf(L"1 - Print text\n");
     wprintf(L"2 - Print text\n");
@@ -20,57 +22,9 @@ void print_help(){
     wprintf(L"0 - Print text\n");
 }
 
-int append_char(Sentence* sentence, wchar_t ch){
-    if (sentence->length + 1 >= sentence->capacity){
-        if (sentence->capacity > SIZE_MAX / (2 * sizeof(wchar_t))){
-            return 0;
-        }
-        size_t new_capacity = sentence->capacity == 0 ? 16 : sentence->capacity * 2;
-        wchar_t* new_chars = realloc(sentence->chars, new_capacity * sizeof(wchar_t));
-        if (new_chars == NULL){
-            return 0;
-        }
-        sentence->chars = new_chars;
-        sentence->capacity = new_capacity;
-    }
-    sentence->chars[sentence->length++] = ch;
-    sentence->chars[sentence->length] = L'\0';
-    return 1;
-}
-
-
-int append_sentence(Text* text, Sentence* sentence){
-    if (text->length == text->capacity){
-        if (text->capacity > SIZE_MAX / (2 * sizeof(Sentence))){
-            return 0;
-        }
-        size_t new_capacity = text->capacity == 0 ? 4 : text->capacity * 2;
-        Sentence* new_sentences = realloc(text->sentences, new_capacity * sizeof(Sentence));
-        if (new_sentences == NULL){
-            return 0;
-        }
-        text->sentences = new_sentences;
-        text->capacity = new_capacity;
-    }
-    text->sentences[text->length++] = *sentence;
-    return 1;
-}
-
-
-void free_text(Text* text){
-    for(size_t i = 0; i < text->length; i++){
-        free(text->sentences[i].chars);
-    }
-    free(text->sentences);
-    text->sentences = NULL;
-    text->capacity = 0;
-    text->length = 0;
-}
-
-
 int read_text(Text* text){
     wint_t ch;
-    wchar_t prev_ch = L'\0';
+    wint_t prev_ch = L'\0';
     Sentence curr_sent = {0};
     while ((ch = getwchar()) != WEOF){
         wchar_t char_to_append = ch;
@@ -96,6 +50,17 @@ int read_text(Text* text){
                 curr_sent = (Sentence){0};
                 continue;
             }
+            char is_same = 0;
+            for(int i = 0; i < text->length; i++){
+                if(sentence_is_same(&text->sentences[i], &curr_sent)){
+                    is_same = 1;
+                    break;
+                }
+            }
+            if(is_same){
+                curr_sent = (Sentence){0};
+                continue;
+            }
             if(append_sentence(text, &curr_sent) == 0){
                 free_text(text);
                 free(curr_sent.chars);
@@ -105,7 +70,24 @@ int read_text(Text* text){
         }
     }
     if (curr_sent.chars != NULL){
+        free_text(text);
         free(curr_sent.chars);
+        return 0;
+    }
+    if(text->length == 0){
+        free_text(text);
+        return 0;
     }
     return 1;
+}
+
+void print_text(Text* text){
+    for (size_t i = 0; i < text->length; i++){
+        wprintf(L"%ls\n", text->sentences[i].chars);
+    }
+}
+
+void clean_buf(void){
+    wint_t ch;
+    while((ch = getwchar()) != L'\n' && ch != WEOF);
 }

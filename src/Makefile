@@ -1,7 +1,7 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -g
+CFLAGS = -fno-common -std=c11 -g -Wall -Werror -fsanitize=address
 
-SRCS = main.c io.c text_processing.c
+SRCS = main.c io.c
 OBJS = $(SRCS:.c=.o)
 TARGET = cw
 
@@ -16,7 +16,10 @@ $(TARGET) : $(OBJS)
 main.o: io.h structs.h
 io.o: io.h structs.h
 
-.PHONY: clean
+.PHONY: clean run
+
+run: all
+	./$(TARGET)
 
 clean:
 	rm -f $(OBJS) $(TARGET)
