@@ -1,11 +1,13 @@
 #include "io.h"
+
 #include <stdio.h>
-#include "structs.h"
 #include <stdlib.h>
 #include <limits.h>
 #include <stdint.h>
 #include <wchar.h>
 #include <wctype.h>
+
+#include "structs.h"
 #include "util.h"
 
 void print_header(void){
@@ -58,7 +60,9 @@ int read_text(Text* text){
                 }
             }
             if(is_same){
+                free(curr_sent.chars);
                 curr_sent = (Sentence){0};
+                
                 continue;
             }
             if(append_sentence(text, &curr_sent) == 0){

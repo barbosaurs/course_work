@@ -11,6 +11,6 @@ int append_sentence(Text* text, Sentence* sentence);
 
 void free_text(Text* text);
 
-int sentence_is_same(Sentence* a, Sentence* b);
+int sentence_is_same(const Sentence* a, const Sentence* b);
 
 #endif

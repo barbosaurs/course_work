@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -fno-common -std=c11 -g -Wall -Werror -fsanitize=address
 
-SRCS = main.c io.c
+SRCS = main.c io.c util.c
 OBJS = $(SRCS:.c=.o)
 TARGET = cw
 
@@ -13,8 +13,9 @@ $(TARGET) : $(OBJS)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-main.o: io.h structs.h
-io.o: io.h structs.h
+main.o: io.h structs.h util.h
+io.o: io.h structs.h util.h
+util.o: util.h structs.h
 
 .PHONY: clean run
 

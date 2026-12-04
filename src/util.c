@@ -1,8 +1,11 @@
 #include "util.h"
-#include "structs.h"
+
 #include <stdlib.h>
 #include <stdint.h>
 #include <wchar.h>
+#include <wctype.h>
+
+#include "structs.h"
 
 int append_char(Sentence* sentence, wchar_t ch){
     if (sentence->length + 1 >= sentence->capacity){
@@ -51,11 +54,22 @@ void free_text(Text* text){
 }
 
 
-int sentence_is_same(Sentence* a, Sentence* b){
-    if(a->length != b->length){
-        return 0;
+int wcsicmp(const wchar_t* a, const wchar_t* b){
+    size_t len = wcslen(a);
+    if (len != wcslen(b)){
+        return 1;
     }
-    if(wcscmp(a->chars, b->chars) != 0) {
+    for (int i = 0; i < len; i++){
+        if (towlower(a[i]) != towlower(b[i])){
+            return 1;
+        }
+    }
+    return 0;
+}
+
+
+int sentence_is_same(const Sentence* a, const Sentence* b){
+    if(wcsicmp(a->chars, b->chars)) {
         return 0;
     }
     return 1;

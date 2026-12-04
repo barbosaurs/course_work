@@ -1,6 +1,7 @@
-#include "structs.h"
 #include <locale.h>
 #include <wchar.h>
+
+#include "structs.h"
 #include "io.h"
 #include "util.h"
 
