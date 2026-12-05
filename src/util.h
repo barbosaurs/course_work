@@ -19,4 +19,6 @@ int is_del(wchar_t ch);
 
 void remove_sentence_from_text(Text* text, size_t index);
 
+void lstrip_chars(Sentence* sentence, size_t amount);
+
 #endif

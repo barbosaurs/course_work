@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <wchar.h>
 #include <wctype.h>
+#include <string.h>
 
 #include "structs.h"
 
@@ -77,6 +78,9 @@ int sentence_is_same(const Sentence* a, const Sentence* b){
 
 
 int append_string(Sentence* sentence, const wchar_t* str){
+    if(wcslen(str) == 0){
+        return 1;
+    }
     for(size_t i = 0; str[i] != L'\0'; i++){
         if(append_char(sentence, str[i]) == 0){
             return 0;
@@ -123,4 +127,10 @@ void remove_sentence_from_text(Text* text, size_t index){
         text->sentences[i] = text->sentences[i + 1];
     }
     text->length--;
+}
+
+
+void lstrip_chars(Sentence* sentence, size_t amount){
+    memmove(sentence->chars, sentence->chars + amount, (sentence->length - amount + 1) * sizeof(wchar_t));
+    sentence->length -= amount;
 }

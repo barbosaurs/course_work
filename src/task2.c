@@ -21,8 +21,7 @@ void remove_first_word(Sentence* sentence){
             past_first_word = 1;
         }
         if ((past_first_word && !is_del(sentence->chars[i])) || (past_first_word && i + 1 == sentence->length)){
-            memmove(sentence->chars, sentence->chars + i, (sentence->length - i + 1) * sizeof(wchar_t));
-            sentence->length -= i;
+            lstrip_chars(sentence, i);
             break;
         }
     }

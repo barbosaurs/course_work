@@ -1,0 +1,3 @@
+0
+Valid sentence. Trailing text without dot
+

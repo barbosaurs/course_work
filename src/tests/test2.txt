@@ -1,0 +1,8 @@
+0
+First
+line
+sentence.
+Second
+line!
+
+Ignored text after double newline.
