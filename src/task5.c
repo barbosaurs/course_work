@@ -45,8 +45,6 @@ int is_date_real(const Date* date){
 int parse_date(Sentence* word, Date* date){
     date->string = (Sentence){0};
     append_string(&date->string, word->chars);
-    date->string.capacity = word->capacity;
-    date->string.length = word->length;
     size_t len = wcslen(date->string.chars);
     
     if (len != 10){
@@ -128,32 +126,28 @@ void free_dates(Dates* dates){
 int find_dates(Text* text, Dates* dates){
     for(size_t i = 0; i < text->length; i++){
         Sentence word = {0};
-        
-        for(size_t j = 0; j < text->sentences[i].length; j++){
-            if(!is_del(text->sentences[i].chars[j]) || text->sentences[i].chars[j] == L'/'){
-                if(append_char(&word, text->sentences[i].chars[j]) == 0){
-                    if(word.length > 0){
-                        free(word.chars);
-                    }
+        for(size_t j = 0; j + 10 <= text->sentences[i].length; j++){
+            Date date = {0};
+            for(size_t k = 0; k < 10; k++){
+                if(append_char(&word, text->sentences[i].chars[j + k]) == 0){
+                    free(word.chars);
                     return 0;
                 }
             }
-            if((is_del(text->sentences[i].chars[j]) && text->sentences[i].chars[j] != L'/') && word.length > 0){
-                Date date = {0};
-                
+            
+            if((j == 0 || is_del(text->sentences[i].chars[j - 1])) && is_del(text->sentences[i].chars[j + 10])){
                 if(parse_date(&word, &date) == 1){
                     if(append_date(dates, &date) == 0){
                         free(word.chars);
                         free_dates(dates);
-                        free(date.string.chars);
                         return 0;
                     }
                 }
-                free(word.chars);
-                word = (Sentence){0};
             }
+            free(word.chars);
+            word = (Sentence){0};    
         }
-        free(word.chars);
+        
     }
     return 1;
 }

@@ -11,12 +11,12 @@
 size_t count_words_of_length(const Sentence* sentence, size_t length){
     size_t words = 0;
     size_t i = 0;
-    while(is_del(sentence->chars[i]) && i < sentence->length){
+    while(i < sentence->length && is_del(sentence->chars[i])){
         i++;
     }
     while(i < sentence->length){
         size_t word_len = 0;
-        while(!is_del(sentence->chars[i])){
+        while(i < sentence->length && !is_del(sentence->chars[i])){
             word_len++;
             i++;
         }

@@ -24,7 +24,10 @@ int main(void){
         fprintf(stderr, "Error: wrong command\n");
         return 0;
     }
-    clean_buf();
+    if(clean_buf() == 0){
+        fprintf(stderr, "Error: wrong command\n");
+        return 0;
+    }
     switch (command){
         case 0:
             if(read_text(&text) == 0){
@@ -38,7 +41,11 @@ int main(void){
                 fprintf(stderr, "Error: reading text\n");
                 return 0;
             }
-            replace_substring_in_text(&text, L"Robin", L"I am Batman");
+            if(replace_substring_in_text(&text, L"Robin", L"I am Batman") == 0){
+                fprintf(stderr, "Error: replacing substring\n");
+                free_text(&text);
+                return 0;
+            }
             print_text(&text);
             break;
         case 2:
@@ -63,10 +70,16 @@ int main(void){
                 return 0;
             }
             if(read_text(&text) == 0){
+                free(string.chars);
                 fprintf(stderr, "Error: reading text\n");
                 return 0;
             }
-            replace_numbers_text(&text, string.chars);
+            if(replace_numbers_text(&text, string.chars) == 0){
+                fprintf(stderr, "Error: replacing numbers\n");
+                free(string.chars);
+                free_text(&text);
+                return 0;
+            }
             print_text(&text);
             free(string.chars);
             break;
@@ -75,7 +88,11 @@ int main(void){
                 fprintf(stderr, "Error: reading text\n");
                 return 0;
             }
-            find_dates(&text, &dates);
+            if(find_dates(&text, &dates) == 0){
+                fprintf(stderr, "Error: finding dates\n");
+                free_text(&text);
+                return 0;
+            }
             qsort(dates.arr, dates.length, sizeof(Date), compare_dates);
             print_dates(&dates);
             free_dates(&dates);

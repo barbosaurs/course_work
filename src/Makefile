@@ -19,7 +19,7 @@ util.o: util.h structs.h
 task1.o: util.h structs.h task1.h
 task2.o: util.h structs.h task2.h
 task3.o: util.h structs.h task3.h
-task4.o: util.h structs.h task1.h task4.h
+task4.o: util.h structs.h task4.h
 task5.o: util.h structs.h task5.h
 
 .PHONY: clean run

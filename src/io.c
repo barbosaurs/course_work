@@ -15,13 +15,13 @@ void print_header(void){
 }
 
 void print_help(void){
-    wprintf(L"0 - Print text\n");
-    wprintf(L"1 - Print text\n");
-    wprintf(L"2 - Print text\n");
-    wprintf(L"3 - Print text\n");
-    wprintf(L"0 - Print text\n");
-    wprintf(L"0 - Print text\n");
-    wprintf(L"0 - Print text\n");
+    wprintf(L"0 - Print processed text\n");
+    wprintf(L"1 - Replace \"Robin\" substring with \"I am Batman\"\n");
+    wprintf(L"2 - Remove first word from each sentence\n");
+    wprintf(L"3 - Sort by amount of three-letter words\n");
+    wprintf(L"4 - Replace digits with input string\n");
+    wprintf(L"5 - Sort DD/MM/YYYY and YYYY-MM-DD dates\n");
+    wprintf(L"6 - Print help\n");
 }
 
 int read_text(Text* text){
@@ -53,7 +53,7 @@ int read_text(Text* text){
                 continue;
             }
             char is_same = 0;
-            for(int i = 0; i < text->length; i++){
+            for(size_t i = 0; i < text->length; i++){
                 if(sentence_is_same(&text->sentences[i], &curr_sent)){
                     is_same = 1;
                     break;
@@ -91,7 +91,12 @@ void print_text(Text* text){
     }
 }
 
-void clean_buf(void){
+int clean_buf(void){
     wint_t ch;
-    while((ch = getwchar()) != L'\n' && ch != WEOF);
+    while((ch = getwchar()) != L'\n' && ch != WEOF){
+        if(!iswblank(ch)){
+            return 0;
+        }
+    }
+    return 1;
 }

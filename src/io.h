@@ -11,6 +11,6 @@ int read_text(Text* text);
 
 void print_text(Text* text);
 
-void clean_buf(void);
+int clean_buf(void);
 
 #endif

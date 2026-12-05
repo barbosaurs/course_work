@@ -61,7 +61,7 @@ int wcsicmp(const wchar_t* a, const wchar_t* b){
     if (len != wcslen(b)){
         return 1;
     }
-    for (int i = 0; i < len; i++){
+    for (size_t i = 0; i < len; i++){
         if (towlower(a[i]) != towlower(b[i])){
             return 1;
         }
