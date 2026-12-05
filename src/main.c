@@ -5,7 +5,11 @@
 #include "structs.h"
 #include "io.h"
 #include "util.h"
+
 #include "task1.h"
+#include "task2.h"
+#include "task3.h"
+
 
 int main(void){
     setlocale(LC_ALL, "C.UTF-8");
@@ -34,8 +38,20 @@ int main(void){
             print_text(&text);
             break;
         case 2:
+            if(read_text(&text) == 0){
+                fprintf(stderr, "Error: reading text\n");
+                return 0;
+            }
+            remove_first_words_in_text(&text);
+            print_text(&text);
             break;
         case 3:
+            if(read_text(&text) == 0){
+                fprintf(stderr, "Error: reading text\n");
+                return 0;
+            }
+            sort_by_three_char_words(&text);
+            print_text(&text);
             break;
         case 4:
             break;

@@ -86,26 +86,26 @@ int append_string(Sentence* sentence, const wchar_t* str){
 }
 
 int is_del(wchar_t ch){
-    if(ch > L'A' && ch < L'Z'){
+    if(ch >= L'A' && ch <= L'Z'){
         return 0;
     }
-    if(ch > L'a' && ch < L'z'){
+    if(ch >= L'a' && ch <= L'z'){
         return 0;
     }
-    if(ch > L'А' && ch < L'Я'){
+    if(ch >= L'А' && ch <= L'Я'){
         return 0;
     }
-    if(ch > L'а' && ch < L'я'){
+    if(ch >= L'а' && ch <= L'я'){
         return 0;
     }
     if(ch == L'ё' || ch == L'Ё'){
         return 0;
     }
-    if(ch > L'0' && ch < L'9'){
+    if(ch >= L'0' && ch <= L'9'){
         return 0;
     }
     wchar_t other_allowed[] = L"@$#№%^*_-";
-    for(size_t i = 0; other_allowed[i] == '\0'; i++){
+    for(size_t i = 0; other_allowed[i] != '\0'; i++){
         if (ch == other_allowed[i]){
             return 0;
         }
@@ -115,6 +115,7 @@ int is_del(wchar_t ch){
 
 
 void remove_sentence_from_text(Text* text, size_t index){
+    free(text->sentences[index].chars);
     for(size_t i = index; i < text->length; i++){
         if(i + 1 == text->length){
             text->sentences[i] = (Sentence){0};
