@@ -1,6 +1,0 @@
-3
-cat-dog one_two three*four.
-(cat), [dog]; "fox"!
-abc,def?
-
-

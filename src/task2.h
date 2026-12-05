@@ -1,3 +1,3 @@
-typedef struct Text Text; 
+typedef struct Text Text;
 
-void remove_first_words_in_text(Text* text);
+void remove_first_words_in_text(Text *text);

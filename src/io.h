@@ -7,9 +7,9 @@ void print_header(void);
 
 void print_help(void);
 
-int read_text(Text* text);
+int read_text(Text *text);
 
-void print_text(Text* text);
+void print_text(Text *text);
 
 int clean_buf(void);
 
