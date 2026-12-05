@@ -12,7 +12,7 @@
 
 void print_header(void)
 {
-    wprintf(L"Course work for option 4.19, created by Arseniy Zinovev.\n");
+    wprintf(L"Course work for option 5.19, created by Arseniy Zinovev.\n");
 }
 
 void print_help(void)

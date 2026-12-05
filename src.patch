@@ -1,0 +1,1017 @@
+diff -rupN /tmp/tmp.6idj0d0FP3/.clang-format ./src/.clang-format
+--- /tmp/tmp.6idj0d0FP3/.clang-format	1970-01-01 03:00:00.000000000 +0300
++++ ./src/.clang-format	2026-12-05 22:45:51.322359021 +0300
+@@ -0,0 +1,27 @@
++Language: Cpp
++AccessModifierOffset: -4
++AllowShortBlocksOnASingleLine: Empty
++AllowShortFunctionsOnASingleLine: Empty
++AllowShortIfStatementsOnASingleLine: Never
++AllowShortLoopsOnASingleLine: false
++BreakBeforeBraces: Custom
++BraceWrapping:
++  AfterClass: false
++  AfterControlStatement: false
++  AfterEnum: false
++  AfterFunction: true
++  AfterNamespace: true
++  AfterStruct: false
++  AfterUnion: false
++  BeforeCatch: false
++  BeforeElse: false
++  IndentBraces: false
++IndentCaseLabels: true
++IndentWidth: 4
++KeepEmptyLinesAtTheStartOfBlocks: false
++MaxEmptyLinesToKeep: 2
++PointerAlignment: Right
++Standard: Auto
++TabWidth: 4
++UseTab: Never
++ColumnLimit: 110
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/Makefile ./src/Makefile
+--- /tmp/tmp.6idj0d0FP3/Makefile	1970-01-01 03:00:00.000000000 +0300
++++ ./src/Makefile	2026-12-05 22:33:59.485630734 +0300
+@@ -0,0 +1,31 @@
++CC = gcc
++CFLAGS = -fno-common -std=c11 -g -Wall -Werror -fsanitize=address
++
++SRCS = main.c io.c util.c task1.c task2.c task3.c task4.c task5.c
++OBJS = $(SRCS:.c=.o)
++TARGET = cw
++
++all: $(TARGET)
++
++$(TARGET) : $(OBJS)
++	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
++
++%.o: %.c
++	$(CC) $(CFLAGS) -c $< -o $@
++
++main.o: io.h structs.h util.h task1.h task2.h task3.h task4.h task5.h
++io.o: io.h structs.h util.h
++util.o: util.h structs.h
++task1.o: util.h structs.h task1.h
++task2.o: util.h structs.h task2.h
++task3.o: util.h structs.h task3.h
++task4.o: util.h structs.h task4.h
++task5.o: util.h structs.h task5.h
++
++.PHONY: clean run
++
++run: all
++	./$(TARGET)
++
++clean:
++	rm -f $(OBJS) $(TARGET)
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/io.c ./src/io.c
+--- /tmp/tmp.6idj0d0FP3/io.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/io.c	2026-12-05 23:15:24.315592034 +0300
+@@ -0,0 +1,107 @@
++#include "io.h"
++
++#include <limits.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <wchar.h>
++#include <wctype.h>
++
++#include "structs.h"
++#include "util.h"
++
++void print_header(void)
++{
++    wprintf(L"Course work for option 5.19, created by Arseniy Zinovev.\n");
++}
++
++void print_help(void)
++{
++    wprintf(L"0 - Print processed text\n");
++    wprintf(L"1 - Replace \"Robin\" substring with \"I am Batman\"\n");
++    wprintf(L"2 - Remove first word from each sentence\n");
++    wprintf(L"3 - Sort by amount of three-letter words\n");
++    wprintf(L"4 - Replace digits with input string\n");
++    wprintf(L"5 - Sort DD/MM/YYYY and YYYY-MM-DD dates\n");
++    wprintf(L"6 - Print help\n");
++}
++
++int read_text(Text *text)
++{
++    wint_t ch;
++    wint_t prev_ch = L'\0';
++    Sentence curr_sent = {0};
++    while ((ch = getwchar()) != WEOF) {
++        wchar_t char_to_append = ch;
++        if (ch == L'\n' && prev_ch == L'\n') {
++            break;
++        }
++        prev_ch = ch;
++        if (curr_sent.length == 0 && iswspace(ch)) {
++            continue;
++        }
++        if (ch == L'\n') {
++            char_to_append = L' ';
++        }
++        if (append_char(&curr_sent, char_to_append) == 0) {
++            free_text(text);
++            free(curr_sent.chars);
++            return 0;
++        }
++
++        if (ch == L'.' || ch == L'!' || ch == L'?') {
++            if (curr_sent.length == 1) {
++                free(curr_sent.chars);
++                curr_sent = (Sentence){0};
++                continue;
++            }
++            char is_same = 0;
++            for (size_t i = 0; i < text->length; i++) {
++                if (sentence_is_same(&text->sentences[i], &curr_sent)) {
++                    is_same = 1;
++                    break;
++                }
++            }
++            if (is_same) {
++                free(curr_sent.chars);
++                curr_sent = (Sentence){0};
++
++                continue;
++            }
++            if (append_sentence(text, &curr_sent) == 0) {
++                free_text(text);
++                free(curr_sent.chars);
++                return 0;
++            }
++            curr_sent = (Sentence){0};
++        }
++    }
++    if (curr_sent.chars != NULL) {
++        free_text(text);
++        free(curr_sent.chars);
++        return 0;
++    }
++    if (text->length == 0) {
++        free_text(text);
++        return 0;
++    }
++    return 1;
++}
++
++void print_text(Text *text)
++{
++    for (size_t i = 0; i < text->length; i++) {
++        wprintf(L"%ls\n", text->sentences[i].chars);
++    }
++}
++
++int clean_buf(void)
++{
++    wint_t ch;
++    while ((ch = getwchar()) != L'\n' && ch != WEOF) {
++        if (!iswblank(ch)) {
++            return 0;
++        }
++    }
++    return 1;
++}
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/io.h ./src/io.h
+--- /tmp/tmp.6idj0d0FP3/io.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/io.h	2026-12-05 22:46:46.072819973 +0300
+@@ -0,0 +1,16 @@
++#ifndef IO_H
++#define IO_H
++
++typedef struct Text Text;
++
++void print_header(void);
++
++void print_help(void);
++
++int read_text(Text *text);
++
++void print_text(Text *text);
++
++int clean_buf(void);
++
++#endif
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/main.c ./src/main.c
+--- /tmp/tmp.6idj0d0FP3/main.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/main.c	2026-12-05 23:13:16.024219640 +0300
+@@ -0,0 +1,109 @@
++#include <locale.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <wchar.h>
++
++#include "io.h"
++#include "structs.h"
++#include "util.h"
++
++#include "task1.h"
++#include "task2.h"
++#include "task3.h"
++#include "task4.h"
++#include "task5.h"
++
++int main(void)
++{
++    setlocale(LC_ALL, "C.UTF-8");
++    print_header();
++    int command;
++    Text text = {0};
++    Dates dates = {0};
++    Sentence string = {0};
++    if (wscanf(L"%d", &command) != 1) {
++        fprintf(stderr, "Error: wrong command\n");
++        return 0;
++    }
++    if (clean_buf() == 0) {
++        fprintf(stderr, "Error: wrong command\n");
++        return 0;
++    }
++    switch (command) {
++        case 0:
++            if (read_text(&text) == 0) {
++                fprintf(stderr, "Error: reading text\n");
++                return 0;
++            }
++            print_text(&text);
++            break;
++        case 1:
++            if (read_text(&text) == 0) {
++                fprintf(stderr, "Error: reading text\n");
++                return 0;
++            }
++            if (replace_substring_in_text(&text, L"Robin", L"I am Batman") == 0) {
++                fprintf(stderr, "Error: replacing substring\n");
++                free_text(&text);
++                return 0;
++            }
++            print_text(&text);
++            break;
++        case 2:
++            if (read_text(&text) == 0) {
++                fprintf(stderr, "Error: reading text\n");
++                return 0;
++            }
++            remove_first_words_in_text(&text);
++            print_text(&text);
++            break;
++        case 3:
++            if (read_text(&text) == 0) {
++                fprintf(stderr, "Error: reading text\n");
++                return 0;
++            }
++            sort_by_three_char_words(&text);
++            print_text(&text);
++            break;
++        case 4:
++            if (read_string(&string) == 0) {
++                fprintf(stderr, "Error: reading string\n");
++                return 0;
++            }
++            if (read_text(&text) == 0) {
++                free(string.chars);
++                fprintf(stderr, "Error: reading text\n");
++                return 0;
++            }
++            if (replace_numbers_text(&text, string.chars) == 0) {
++                fprintf(stderr, "Error: replacing numbers\n");
++                free(string.chars);
++                free_text(&text);
++                return 0;
++            }
++            print_text(&text);
++            free(string.chars);
++            break;
++        case 5:
++            if (read_text(&text) == 0) {
++                fprintf(stderr, "Error: reading text\n");
++                return 0;
++            }
++            if (find_dates(&text, &dates) == 0) {
++                fprintf(stderr, "Error: finding dates\n");
++                free_text(&text);
++                return 0;
++            }
++            qsort(dates.arr, dates.length, sizeof(Date), compare_dates);
++            print_dates(&dates);
++            free_dates(&dates);
++            break;
++        case 6:
++            print_help();
++            break;
++        default:
++            fprintf(stderr, "Error: wrong command\n");
++    }
++    free_text(&text);
++    return 0;
++}
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/structs.h ./src/structs.h
+--- /tmp/tmp.6idj0d0FP3/structs.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/structs.h	2026-12-05 23:13:16.038752054 +0300
+@@ -0,0 +1,33 @@
++#ifndef CW_STRUCTS_H
++#define CW_STRUCTS_H
++
++#include <wchar.h>
++
++typedef struct Sentence {
++    wchar_t *chars;
++    size_t length;
++    size_t capacity;
++    size_t index;
++} Sentence;
++
++typedef struct Text {
++    Sentence *sentences;
++    size_t length;
++    size_t capacity;
++} Text;
++
++typedef struct Date {
++    int day;
++    int month;
++    int year;
++    Sentence string;
++    size_t index;
++} Date;
++
++typedef struct Dates {
++    Date *arr;
++    size_t length;
++    size_t capacity;
++} Dates;
++
++#endif
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task1.c ./src/task1.c
+--- /tmp/tmp.6idj0d0FP3/task1.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task1.c	2026-12-05 23:13:16.026034115 +0300
+@@ -0,0 +1,43 @@
++#include "task1.h"
++
++#include <stdlib.h>
++#include <wchar.h>
++
++#include "structs.h"
++#include "util.h"
++
++int replace_substring_in_sentence(Sentence *sentence, const wchar_t *from, const wchar_t *to)
++{
++    Sentence new_sentence;
++    new_sentence = (Sentence){0};
++    size_t i = 0;
++    size_t fromlen = wcslen(from);
++    while (i < sentence->length) {
++        if (wcsstr(&sentence->chars[i], from) == &sentence->chars[i]) {
++            if (append_string(&new_sentence, to) == 0) {
++                free(new_sentence.chars);
++                return 0;
++            }
++            i += fromlen;
++            continue;
++        }
++        if (append_char(&new_sentence, sentence->chars[i]) == 0) {
++            free(new_sentence.chars);
++            return 0;
++        }
++        i++;
++    }
++    free(sentence->chars);
++    *sentence = new_sentence;
++    return 1;
++}
++
++int replace_substring_in_text(Text *text, const wchar_t *from, const wchar_t *to)
++{
++    for (size_t i = 0; i < text->length; i++) {
++        if (replace_substring_in_sentence(&text->sentences[i], from, to) == 0) {
++            return 0;
++        }
++    }
++    return 1;
++}
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task1.h ./src/task1.h
+--- /tmp/tmp.6idj0d0FP3/task1.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task1.h	2026-12-05 23:13:16.040044379 +0300
+@@ -0,0 +1,8 @@
++#include <stddef.h>
++
++typedef struct Sentence Sentence;
++typedef struct Text Text;
++
++int replace_substring_in_sentence(Sentence *sentence, const wchar_t *from, const wchar_t *to);
++
++int replace_substring_in_text(Text *text, const wchar_t *from, const wchar_t *to);
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task2.c ./src/task2.c
+--- /tmp/tmp.6idj0d0FP3/task2.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task2.c	2026-12-05 23:13:16.027395349 +0300
+@@ -0,0 +1,42 @@
++#include "task2.h"
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <wchar.h>
++
++#include "structs.h"
++#include "util.h"
++
++void remove_first_word(Sentence *sentence)
++{
++    char past_first_word = 0;
++    size_t i = 0;
++    while (i < sentence->length && is_del(sentence->chars[i])) {
++        i++;
++    }
++
++    for (; i < sentence->length; i++) {
++        if (is_del(sentence->chars[i])) {
++            past_first_word = 1;
++        }
++        if ((past_first_word && !is_del(sentence->chars[i])) ||
++            (past_first_word && i + 1 == sentence->length)) {
++            lstrip_chars(sentence, i);
++            break;
++        }
++    }
++}
++
++void remove_first_words_in_text(Text *text)
++{
++    size_t i = 0;
++    while (i < text->length) {
++        remove_first_word(&text->sentences[i]);
++        if (text->sentences[i].length == 1) {
++            remove_sentence_from_text(text, i);
++            continue;
++        }
++        i++;
++    }
++}
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task2.h ./src/task2.h
+--- /tmp/tmp.6idj0d0FP3/task2.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task2.h	2026-12-05 22:46:46.075039263 +0300
+@@ -0,0 +1,3 @@
++typedef struct Text Text;
++
++void remove_first_words_in_text(Text *text);
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task3.c ./src/task3.c
+--- /tmp/tmp.6idj0d0FP3/task3.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task3.c	2026-12-05 23:13:16.029006520 +0300
+@@ -0,0 +1,56 @@
++#include "task3.h"
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <wchar.h>
++
++#include "structs.h"
++#include "util.h"
++
++size_t count_words_of_length(const Sentence *sentence, size_t length)
++{
++    size_t words = 0;
++    size_t i = 0;
++    while (i < sentence->length && is_del(sentence->chars[i])) {
++        i++;
++    }
++    while (i < sentence->length) {
++        size_t word_len = 0;
++        while (i < sentence->length && !is_del(sentence->chars[i])) {
++            word_len++;
++            i++;
++        }
++        if (word_len == length) {
++            words++;
++        }
++        i++;
++    }
++    // wprintf(L"%ls: %zu\n", sentence->chars, words);
++    return words;
++}
++
++int compare_sentences(const void *a, const void *b)
++{
++    Sentence *sent_a = (Sentence *)a;
++    Sentence *sent_b = (Sentence *)b;
++    size_t words_a = count_words_of_length(sent_a, 3);
++    size_t words_b = count_words_of_length(sent_b, 3);
++    if (words_a < words_b) {
++        return 1;
++    }
++    if (words_a > words_b) {
++        return -1;
++    }
++    if (sent_a->index > sent_b->index) {
++        return 1;
++    }
++    if (sent_a->index < sent_b->index) {
++        return -1;
++    }
++    return 0;
++}
++
++void sort_by_three_char_words(Text *text)
++{
++    qsort(text->sentences, text->length, sizeof(Sentence), compare_sentences);
++}
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task3.h ./src/task3.h
+--- /tmp/tmp.6idj0d0FP3/task3.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task3.h	2026-12-05 22:46:46.075583559 +0300
+@@ -0,0 +1,3 @@
++typedef struct Text Text;
++
++void sort_by_three_char_words(Text *text);
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task4.c ./src/task4.c
+--- /tmp/tmp.6idj0d0FP3/task4.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task4.c	2026-12-05 23:13:16.031094088 +0300
+@@ -0,0 +1,73 @@
++#include "task4.h"
++
++#include <stdlib.h>
++#include <wchar.h>
++#include <wctype.h>
++
++#include "structs.h"
++#include "util.h"
++
++int read_string(Sentence *string)
++{
++    string->chars = calloc(1, sizeof(wchar_t));
++    if (string->chars == NULL) {
++        return 0;
++    }
++    string->capacity = 1;
++    wint_t ch;
++    while ((ch = getwchar()) != WEOF) {
++        if (ch == L'\n') {
++            break;
++        }
++        if (append_char(string, ch) == 0) {
++            free(string->chars);
++            return 0;
++        }
++    }
++    return 1;
++}
++
++void strip_spaces(Sentence *sentence)
++{
++    size_t i = 0;
++    while (i < sentence->length && iswspace(sentence->chars[i])) {
++        i++;
++    }
++    lstrip_chars(sentence, i);
++}
++
++int replace_numbers_in_sentence(Sentence *sentence, const wchar_t *to)
++{
++    Sentence new_sentence;
++    new_sentence = (Sentence){0};
++    size_t i = 0;
++    while (i < sentence->length) {
++        if (sentence->chars[i] >= L'0' && sentence->chars[i] <= L'9') {
++            if (append_string(&new_sentence, to) == 0) {
++                free(new_sentence.chars);
++                return 0;
++            }
++            i++;
++            continue;
++        }
++        if (append_char(&new_sentence, sentence->chars[i]) == 0) {
++            free(new_sentence.chars);
++            return 0;
++        }
++        i++;
++    }
++    free(sentence->chars);
++    *sentence = new_sentence;
++    return 1;
++}
++
++int replace_numbers_text(Text *text, const wchar_t *to)
++{
++    for (size_t i = 0; i < text->length; i++) {
++        if (replace_numbers_in_sentence(&text->sentences[i], to) == 0) {
++            return 0;
++        }
++        strip_spaces(&text->sentences[i]);
++    }
++    return 1;
++}
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task4.h ./src/task4.h
+--- /tmp/tmp.6idj0d0FP3/task4.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task4.h	2026-12-05 22:46:46.076158840 +0300
+@@ -0,0 +1,8 @@
++#include <stddef.h>
++
++typedef struct Sentence Sentence;
++typedef struct Text Text;
++
++int read_string(Sentence *string);
++
++int replace_numbers_text(Text *text, const wchar_t *to);
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/task5.c ./src/task5.c
+--- /tmp/tmp.6idj0d0FP3/task5.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task5.c	2026-12-05 23:13:16.034912182 +0300
+@@ -0,0 +1,194 @@
++#include "task5.h"
++
++#include <stdint.h>
++#include <stdlib.h>
++#include <wchar.h>
++#include <wctype.h>
++
++#include "structs.h"
++#include "util.h"
++
++int is_date_real(const Date *date)
++{
++    int day = date->day;
++    int month = date->month;
++    int year = date->year;
++
++    char is_leap = 0;
++    if (year % 4 == 0) {
++        is_leap = 1;
++        if (year % 100 == 0) {
++            is_leap = 0;
++            if (year % 400 == 0) {
++                is_leap = 1;
++            }
++        }
++    }
++    int max_days = 31;
++    if (month == 2) {
++        if (is_leap) {
++            max_days = 29;
++        } else {
++            max_days = 28;
++        }
++    }
++    if (month == 4 || month == 6 || month == 9 || month == 11) {
++        max_days = 30;
++    }
++    if (month >= 1 && month <= 12 && day <= max_days && year > 0 && day > 0) {
++        return 1;
++    }
++    return 0;
++}
++
++int parse_date(Sentence *word, Date *date)
++{
++    date->string = (Sentence){0};
++    append_string(&date->string, word->chars);
++    size_t len = wcslen(date->string.chars);
++
++    if (len != 10) {
++        free(date->string.chars);
++        return 0;
++    }
++    if (word->chars[4] == L'-' && word->chars[7] == L'-') {
++        if (iswdigit(date->string.chars[0]) && iswdigit(date->string.chars[1]) &&
++            iswdigit(date->string.chars[2]) && iswdigit(date->string.chars[3]) &&
++            iswdigit(date->string.chars[5]) && iswdigit(date->string.chars[6]) &&
++            iswdigit(date->string.chars[8]) && iswdigit(date->string.chars[9])) {
++            date->year += (date->string.chars[0] - L'0') * 1000;
++            date->year += (date->string.chars[1] - L'0') * 100;
++            date->year += (date->string.chars[2] - L'0') * 10;
++            date->year += (date->string.chars[3] - L'0');
++
++            date->month += (date->string.chars[5] - L'0') * 10;
++            date->month += (date->string.chars[6] - L'0');
++
++            date->day += (date->string.chars[8] - L'0') * 10;
++            date->day += (date->string.chars[9] - L'0');
++            if (is_date_real(date)) {
++                return 1;
++            }
++        }
++    }
++
++    if (word->chars[2] == L'/' && word->chars[5] == L'/') {
++        if (iswdigit(word->chars[0]) && iswdigit(word->chars[1]) && iswdigit(word->chars[3]) &&
++            iswdigit(word->chars[4]) && iswdigit(word->chars[6]) && iswdigit(word->chars[7]) &&
++            iswdigit(word->chars[8]) && iswdigit(word->chars[9])) {
++            date->year += (word->chars[6] - L'0') * 1000;
++            date->year += (word->chars[7] - L'0') * 100;
++            date->year += (word->chars[8] - L'0') * 10;
++            date->year += (word->chars[9] - L'0');
++
++            date->month += (word->chars[3] - L'0') * 10;
++            date->month += (word->chars[4] - L'0');
++
++            date->day += (word->chars[0] - L'0') * 10;
++            date->day += (word->chars[1] - L'0');
++            if (is_date_real(date)) {
++                return 1;
++            }
++        }
++    }
++    free(date->string.chars);
++    return 0;
++}
++
++int append_date(Dates *dates, Date *date)
++{
++    if (dates->length >= dates->capacity) {
++        if (dates->capacity > SIZE_MAX / (2 * sizeof(Date))) {
++            return 0;
++        }
++        size_t new_capacity = dates->capacity == 0 ? 4 : dates->capacity * 2;
++        Date *new_dates = realloc(dates->arr, new_capacity * sizeof(Date));
++        if (new_dates == NULL) {
++            return 0;
++        }
++        dates->arr = new_dates;
++        dates->capacity = new_capacity;
++    }
++    date->index = dates->length;
++    dates->arr[dates->length++] = *date;
++    return 1;
++}
++
++void free_dates(Dates *dates)
++{
++    for (size_t i = 0; i < dates->length; i++) {
++        free(dates->arr[i].string.chars);
++    }
++    free(dates->arr);
++    dates->arr = NULL;
++    dates->capacity = 0;
++    dates->length = 0;
++}
++
++int find_dates(Text *text, Dates *dates)
++{
++    for (size_t i = 0; i < text->length; i++) {
++        Sentence word = {0};
++        for (size_t j = 0; j + 10 <= text->sentences[i].length; j++) {
++            Date date = {0};
++            for (size_t k = 0; k < 10; k++) {
++                if (append_char(&word, text->sentences[i].chars[j + k]) == 0) {
++                    free(word.chars);
++                    return 0;
++                }
++            }
++
++            if ((j == 0 || is_del(text->sentences[i].chars[j - 1])) &&
++                is_del(text->sentences[i].chars[j + 10])) {
++                if (parse_date(&word, &date) == 1) {
++                    if (append_date(dates, &date) == 0) {
++                        free(word.chars);
++                        free_dates(dates);
++                        return 0;
++                    }
++                }
++            }
++            free(word.chars);
++            word = (Sentence){0};
++        }
++    }
++    return 1;
++}
++
++int compare_dates(const void *a, const void *b)
++{
++    Date *date_a = (Date *)a;
++    Date *date_b = (Date *)b;
++    if (date_a->year > date_b->year) {
++        return 1;
++    }
++    if (date_a->year < date_b->year) {
++        return -1;
++    }
++    if (date_a->month > date_b->month) {
++        return 1;
++    }
++    if (date_a->month < date_b->month) {
++        return -1;
++    }
++    if (date_a->day > date_b->day) {
++        return 1;
++    }
++    if (date_a->day < date_b->day) {
++        return -1;
++    }
++    if (date_a->index > date_b->index) {
++        return 1;
++    }
++    if (date_a->index < date_b->index) {
++        return -1;
++    }
++    return 0;
++}
++
++void print_dates(Dates *dates)
++{
++    for (size_t i = 0; i < dates->length; i++) {
++        wprintf(L"%ls\n", dates->arr[i].string.chars);
++    }
++}
+diff -rupN /tmp/tmp.6idj0d0FP3/task5.h ./src/task5.h
+--- /tmp/tmp.6idj0d0FP3/task5.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/task5.h	2026-12-05 22:46:46.076856223 +0300
+@@ -0,0 +1,10 @@
++typedef struct Text Text;
++typedef struct Dates Dates;
++
++int find_dates(Text *text, Dates *dates);
++
++int compare_dates(const void *a, const void *b);
++
++void print_dates(Dates *dates);
++
++void free_dates(Dates *dates);
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/util.c ./src/util.c
+--- /tmp/tmp.6idj0d0FP3/util.c	1970-01-01 03:00:00.000000000 +0300
++++ ./src/util.c	2026-12-05 23:13:16.037291034 +0300
+@@ -0,0 +1,141 @@
++#include "util.h"
++
++#include <stdint.h>
++#include <stdlib.h>
++#include <string.h>
++#include <wchar.h>
++#include <wctype.h>
++
++#include "structs.h"
++
++int append_char(Sentence *sentence, wchar_t ch)
++{
++    if (sentence->length + 1 >= sentence->capacity) {
++        if (sentence->capacity > SIZE_MAX / (2 * sizeof(wchar_t))) {
++            return 0;
++        }
++        size_t new_capacity = sentence->capacity == 0 ? 16 : sentence->capacity * 2;
++        wchar_t *new_chars = realloc(sentence->chars, new_capacity * sizeof(wchar_t));
++        if (new_chars == NULL) {
++            return 0;
++        }
++        sentence->chars = new_chars;
++        sentence->capacity = new_capacity;
++    }
++    sentence->chars[sentence->length++] = ch;
++    sentence->chars[sentence->length] = L'\0';
++    return 1;
++}
++
++int append_sentence(Text *text, Sentence *sentence)
++{
++    if (text->length >= text->capacity) {
++        if (text->capacity > SIZE_MAX / (2 * sizeof(Sentence))) {
++            return 0;
++        }
++        size_t new_capacity = text->capacity == 0 ? 4 : text->capacity * 2;
++        Sentence *new_sentences = realloc(text->sentences, new_capacity * sizeof(Sentence));
++        if (new_sentences == NULL) {
++            return 0;
++        }
++        text->sentences = new_sentences;
++        text->capacity = new_capacity;
++    }
++    sentence->index = text->length;
++    text->sentences[text->length++] = *sentence;
++    return 1;
++}
++
++void free_text(Text *text)
++{
++    for (size_t i = 0; i < text->length; i++) {
++        free(text->sentences[i].chars);
++    }
++    free(text->sentences);
++    text->sentences = NULL;
++    text->capacity = 0;
++    text->length = 0;
++}
++
++int wcsicmp(const wchar_t *a, const wchar_t *b)
++{
++    size_t len = wcslen(a);
++    if (len != wcslen(b)) {
++        return 1;
++    }
++    for (size_t i = 0; i < len; i++) {
++        if (towlower(a[i]) != towlower(b[i])) {
++            return 1;
++        }
++    }
++    return 0;
++}
++
++int sentence_is_same(const Sentence *a, const Sentence *b)
++{
++    if (wcsicmp(a->chars, b->chars)) {
++        return 0;
++    }
++    return 1;
++}
++
++int append_string(Sentence *sentence, const wchar_t *str)
++{
++    if (wcslen(str) == 0) {
++        return 1;
++    }
++    for (size_t i = 0; str[i] != L'\0'; i++) {
++        if (append_char(sentence, str[i]) == 0) {
++            return 0;
++        }
++    }
++    return 1;
++}
++
++int is_del(wchar_t ch)
++{
++    if (ch >= L'A' && ch <= L'Z') {
++        return 0;
++    }
++    if (ch >= L'a' && ch <= L'z') {
++        return 0;
++    }
++    if (ch >= L'А' && ch <= L'Я') {
++        return 0;
++    }
++    if (ch >= L'а' && ch <= L'я') {
++        return 0;
++    }
++    if (ch == L'ё' || ch == L'Ё') {
++        return 0;
++    }
++    if (ch >= L'0' && ch <= L'9') {
++        return 0;
++    }
++    wchar_t other_allowed[] = L"@$#№%^*_-";
++    for (size_t i = 0; other_allowed[i] != '\0'; i++) {
++        if (ch == other_allowed[i]) {
++            return 0;
++        }
++    }
++    return 1;
++}
++
++void remove_sentence_from_text(Text *text, size_t index)
++{
++    free(text->sentences[index].chars);
++    for (size_t i = index; i < text->length; i++) {
++        if (i + 1 == text->length) {
++            text->sentences[i] = (Sentence){0};
++            break;
++        }
++        text->sentences[i] = text->sentences[i + 1];
++    }
++    text->length--;
++}
++
++void lstrip_chars(Sentence *sentence, size_t amount)
++{
++    memmove(sentence->chars, sentence->chars + amount, (sentence->length - amount + 1) * sizeof(wchar_t));
++    sentence->length -= amount;
++}
+\ No newline at end of file
+diff -rupN /tmp/tmp.6idj0d0FP3/util.h ./src/util.h
+--- /tmp/tmp.6idj0d0FP3/util.h	1970-01-01 03:00:00.000000000 +0300
++++ ./src/util.h	2026-12-05 22:46:46.077890774 +0300
+@@ -0,0 +1,24 @@
++#ifndef UTIL_H
++#define UTIL_H
++#include <stddef.h>
++
++typedef struct Sentence Sentence;
++typedef struct Text Text;
++
++int append_char(Sentence *sentence, wchar_t ch);
++
++int append_sentence(Text *text, Sentence *sentence);
++
++void free_text(Text *text);
++
++int sentence_is_same(const Sentence *a, const Sentence *b);
++
++int append_string(Sentence *sentence, const wchar_t *str);
++
++int is_del(wchar_t ch);
++
++void remove_sentence_from_text(Text *text, size_t index);
++
++void lstrip_chars(Sentence *sentence, size_t amount);
++
++#endif
+\ No newline at end of file
