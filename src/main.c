@@ -84,7 +84,7 @@ int main(void){
             print_help();
             break;
         default:
-            wprintf(L"Error: wrong command\n");
+            fprintf(stderr, "Error: wrong command\n");
     }
     free_text(&text);
     return 0;

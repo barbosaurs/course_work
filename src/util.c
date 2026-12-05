@@ -40,6 +40,7 @@ int append_sentence(Text* text, Sentence* sentence){
         text->sentences = new_sentences;
         text->capacity = new_capacity;
     }
+    sentence->index = text->length;
     text->sentences[text->length++] = *sentence;
     return 1;
 }
@@ -123,6 +124,7 @@ void remove_sentence_from_text(Text* text, size_t index){
     for(size_t i = index; i < text->length; i++){
         if(i + 1 == text->length){
             text->sentences[i] = (Sentence){0};
+            break;
         }
         text->sentences[i] = text->sentences[i + 1];
     }

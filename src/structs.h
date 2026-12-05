@@ -7,6 +7,7 @@ typedef struct Sentence {
     wchar_t* chars;
     size_t length;
     size_t capacity;
+    size_t index;
 } Sentence;
 
 
@@ -21,6 +22,7 @@ typedef struct Date{
     int month;
     int year;
     Sentence string;
+    size_t index;
 } Date;
 
 typedef struct Dates{

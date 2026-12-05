@@ -41,10 +41,10 @@ int compare_sentences(const void* a, const void* b){
     if(words_a > words_b){
         return -1;
     }
-    if (sent_a > sent_b){
+    if (sent_a->index > sent_b->index){
         return 1;
     }
-    if (sent_a < sent_b){
+    if (sent_a->index < sent_b->index){
         return -1;
     }
     return 0;

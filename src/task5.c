@@ -108,6 +108,7 @@ int append_date(Dates* dates, Date* date){
         dates->arr = new_dates;
         dates->capacity = new_capacity;
     }
+    date->index = dates->length;
     dates->arr[dates->length++] = *date;
     return 1;
 }
@@ -178,10 +179,10 @@ int compare_dates(const void* a, const void* b){
     if(date_a->day < date_b->day){
         return -1;
     }
-    if(date_a > date_b){
+    if(date_a->index > date_b->index){
         return 1;
     }
-    if(date_a < date_b){
+    if(date_a->index < date_b->index){
         return -1;
     }
     return 0;
